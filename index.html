@@ -1700,6 +1700,11 @@ body:has(#adminDashboard:not(.hidden)) .quest-header{display:none!important}
  .admin-tool .tool-actions button{flex:1}
 }
 
+
+/* FIX: keep the admin module dialog hidden until a dashboard tile is selected.
+   The previous unconditional display:flex !important overrode the .hidden class. */
+#adminDashboard #adminModulePanel.admin-module-panel.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important;}
+#adminDashboard #adminModulePanel.admin-module-panel:not(.hidden){display:flex!important;visibility:visible!important;pointer-events:auto!important;}
 </style><style>.question.admin-question-large{font-size:clamp(24px,3.2vw,30px)!important;line-height:1.7}</style>
 
 <style id="hokego-home-button-lower-fix">
