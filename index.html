@@ -2335,12 +2335,35 @@ function renderQuestionManager(){
   <div class="tool-card"><h3>問題データ管理</h3><p>既存の問題を保持したまま、問題・選択肢・正解・解説を追加・編集できます。変更はこのブラウザに保存されます。</p>
    <div class="tool-grid"><div><div class="tool-stat">${data.length}</div><small>単元数</small></div><div><div class="tool-stat">${total}</div><small>登録問題数</small></div></div>
   </div>
+  <div class="tool-card"><h3>選択問題を一括追加</h3><p>JSONファイルを選ぶと、新しい単元として追加します。既存の単元・問題、ユーザー情報、授業資料、設定は上書きしません。同じ単元名・分野のデータは重複追加しません。</p><input id="qBulkFile" type="file" accept=".json,application/json" onchange="window.hokeBulkImportQuestions(this.files&&this.files[0])"><small>対応形式：HokeGo選択問題一括JSON</small></div>
   <div class="tool-card"><div class="tool-row"><div><label>単元を選択</label><select id="qUnit" onchange="window.hokeRenderQuestionList()">${data.map((u,i)=>`<option value="${i}">${esc(u.title)}</option>`).join("")}</select></div><div><label>問題を検索</label><input id="qSearch" placeholder="問題文で検索" oninput="window.hokeRenderQuestionList()"></div></div>
    <div style="margin-top:10px"><button type="button" onclick="window.hokeNewQuestion()">＋ 新しい問題を追加</button></div>
   </div>
   <div id="qEditor" class="tool-card" hidden></div><div id="qList" class="tool-list"></div>`);
  window.hokeRenderQuestionList=renderQuestionList;
  window.hokeNewQuestion=()=>showQuestionEditor(-1);
+ window.hokeBulkImportQuestions=async(file)=>{
+  if(!file)return;
+  const readFile=()=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||""));r.onerror=()=>reject(r.error||new Error("読み込みに失敗しました"));r.readAsText(file,"UTF-8")});
+  try{
+   const incoming=JSON.parse(await readFile());
+   if(!Array.isArray(incoming)||!incoming.length)throw new Error("単元データの配列が見つかりません。");
+   for(const [i,u] of incoming.entries()){
+    if(!u||typeof u.title!=="string"||!u.title.trim()||typeof u.group!=="string"||!Array.isArray(u.questions)||!u.questions.length)throw new Error(`${i+1}番目の単元情報が不正です。`);
+    for(const [j,q] of u.questions.entries())if(!q||typeof q.q!=="string"||!q.q.trim()||!Array.isArray(q.o)||q.o.length!==4||q.o.some(x=>typeof x!=="string"||!x.trim())||!Array.isArray(q.a)||q.a.length!==1||!Number.isInteger(q.a[0])||q.a[0]<0||q.a[0]>3)throw new Error(`${u.title} 問${j+1}の問題・選択肢・正解が不正です。`);
+   }
+   const existing=currentData();
+   const keys=new Set(existing.map(u=>`${u.group||""}::${u.title}`));
+   const additions=incoming.filter(u=>!keys.has(`${u.group}::${u.title}`));
+   const skipped=incoming.length-additions.length;
+   if(!additions.length){alert(`追加できる新しい単元はありません。重複している単元：${skipped}件`);return;}
+   const count=additions.reduce((n,u)=>n+u.questions.length,0);
+   if(!confirm(`${additions.length}単元・${count}問を追加します。既存データは残します。よろしいですか？`))return;
+   if(saveQuestionData(existing.concat(additions))){alert(`${additions.length}単元・${count}問を追加しました。${skipped?`
+重複のため追加しなかった単元：${skipped}件`:""}`);renderQuestionManager();}
+  }catch(e){alert("一括追加できませんでした。\n"+e.message);}
+  finally{const input=$("qBulkFile");if(input)input.value="";}
+ };
  renderQuestionList();
 }
 function renderQuestionList(){
