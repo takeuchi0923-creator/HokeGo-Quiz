@@ -2294,7 +2294,7 @@ function saveQuestionData(data){
 function persistInitialQuestionData(){if(!localStorage.getItem(KEYS.questions))safeWrite(KEYS.questions,DATA)}
 function getMaterials(){return safeRead(KEYS.materials,[])}
 function saveMaterials(items){return safeWrite(KEYS.materials,items)}
-function getSettings(){return Object.assign({shuffle:true,shuffleQuestions:true,showExplanation:true,questionFont:"normal"},safeRead(KEYS.settings,{}))}
+function getSettings(){return Object.assign({shuffle:true,showExplanation:true,questionFont:"normal"},safeRead(KEYS.settings,{}))}
 function saveSettings(v){safeWrite(KEYS.settings,v)}
 function fmtDate(v){try{return new Date(v).toLocaleString("ja-JP")}catch(e){return "-"}}
 
@@ -2409,61 +2409,7 @@ async function openStoredMaterial(i){
  const w=window.open("about:blank","_blank");
  if(!w){alert("PDFを開けませんでした。ブラウザのポップアップブロックを解除して、もう一度お試しください。");return}
  try{
-  w.document.open();w.document.write('<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>資料を読み込んでいます</title>
-<style id="hokego-home-button-lower-fix">
-/* iPadホーム画面起動時のタップ領域確認用：クイズ画面のホームボタンを上端から離す */
-#quiz .quiz-home-nav {
-  position: absolute !important;
-  top: 0 !important;
-  right: 0 !important;
-  width: 100% !important;
-  height: 0 !important;
-  margin: 0 !important;
-  z-index: 99990 !important;
-  pointer-events: none !important;
-}
-#quiz button.quiz-home-button {
-  position: absolute !important;
-  top: calc(68px + env(safe-area-inset-top, 0px)) !important;
-  right: 16px !important;
-  left: auto !important;
-  z-index: 99999 !important;
-  pointer-events: auto !important;
-  touch-action: manipulation !important;
-}
-@media (max-width: 700px) {
-  #quiz button.quiz-home-button {
-    top: calc(68px + env(safe-area-inset-top, 0px)) !important;
-    right: 12px !important;
-  }
-}
-</style>
-
-
-<style id="hokego-art-aligned-hotspots">
-/* Align transparent tap areas with the centered 16:9 castle artwork, not the full viewport. */
-#quizHome .castle-hotspots {
-  position: absolute !important;
-  inset: auto !important;
-  left: 50% !important;
-  top: 50% !important;
-  right: auto !important;
-  bottom: auto !important;
-  width: min(100vw, 177.683vh) !important;
-  height: auto !important;
-  aspect-ratio: 1672 / 941 !important;
-  transform: translate(-50%, -50%) !important;
-  z-index: 10 !important;
-}
-#quizHome .castle-home-hotspot {
-  right: 1.5% !important;
-  top: 1.5% !important;
-  width: 12% !important;
-  height: 13% !important;
-}
-</style>
-
-</head><body style="font-family:sans-serif;padding:24px">資料を読み込んでいます…</body></html>');w.document.close();
+  w.document.open();w.document.write('<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>資料を読み込んでいます</title></head><body style="font-family:sans-serif;padding:24px">資料を読み込んでいます…</body></html>');w.document.close();
   const f=await fileGet(m.id);
   if(!f||!f.dataUrl)throw new Error("ファイル本体が見つかりません。");
   const response=await fetch(f.dataUrl);const blob=await response.blob();
@@ -2492,12 +2438,11 @@ function renderSettingsManager(){
  const v=getSettings();
  setAdminBody(`<div class="tool-card"><h3>システム設定</h3><p>この端末のHokeGo表示・クイズ動作に関する設定です。</p>
   <label class="tool-check"><input id="sShuffle" type="checkbox" ${v.shuffle?"checked":""}> 選択肢の順番をランダムにする</label>
-  <label class="tool-check"><input id="sShuffleQuestions" type="checkbox" ${v.shuffleQuestions!==false?"checked":""}> 単元内の問題の出題順をランダムにする</label>
   <label class="tool-check"><input id="sExplain" type="checkbox" ${v.showExplanation?"checked":""}> クイズ終了後に解説を表示する</label>
   <label style="margin-top:12px">問題文の文字サイズ</label><select id="sFont"><option value="normal" ${v.questionFont==="normal"?"selected":""}>標準</option><option value="large" ${v.questionFont==="large"?"selected":""}>大きめ</option></select>
   <div class="tool-actions" style="margin-top:12px"><button type="button" onclick="window.hokeSaveSettings()">設定を保存</button></div>
   <p class="hint">設定はこのブラウザに保存されます。現時点では他の端末へ同期されません。</p></div>`);
- window.hokeSaveSettings=()=>{saveSettings({shuffle:$("sShuffle").checked,shuffleQuestions:$("sShuffleQuestions").checked,showExplanation:$("sExplain").checked,questionFont:$("sFont").value});alert("設定を保存しました。")};
+ window.hokeSaveSettings=()=>{saveSettings({shuffle:$("sShuffle").checked,showExplanation:$("sExplain").checked,questionFont:$("sFont").value});alert("設定を保存しました。")};
 }
 
 /* データ保存・復元 */
