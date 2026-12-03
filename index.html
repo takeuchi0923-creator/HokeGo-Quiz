@@ -2413,18 +2413,28 @@ function renderMaterialManager(){
  renderMaterialList();
 }
 async function addMaterial(){
+ // 連続クリック・二重イベントによる同一ファイルの二重登録を防止
+ if(window.__hokeMaterialAdding)return;
  const title=$("mTitle").value.trim(),file=$("mFile").files[0],desc=$("mDesc").value.trim();
  if(!title||!file){alert("資料名とファイルを指定してください。");return}
  if(!/\.(pdf|ppt|pptx)$/i.test(file.name)){alert("PDF・PPT・PPTXのみ登録できます。");return}
  if(file.size>25*1024*1024){alert("1ファイル25MB以下にしてください。");return}
+ window.__hokeMaterialAdding=true;
+ const addButton=document.querySelector('#adminModuleBody button[onclick="window.hokeAddMaterial()"]');
+ if(addButton){addButton.disabled=true;addButton.dataset.originalText=addButton.textContent;addButton.textContent="登録中…";}
  try{
   const dataUrl=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(file)});
   const id="mat_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
   await filePut(id,{name:file.name,type:file.type,dataUrl});
   const items=getMaterials();items.push({id,title,description:desc,fileName:file.name,type:/\.pdf$/i.test(file.name)?"pdf":"ppt",createdAt:new Date().toISOString()});
   if(!saveMaterials(items)){await fileDelete(id);return}
-  $("mTitle").value="";$("mDesc").value="";$("mFile").value="";renderMaterialList();alert("資料を登録しました。");
+  $("mTitle").value="";$("mDesc").value="";$("mFile").value="";renderMaterialList();alert("資料を1件登録しました。");
  }catch(e){alert("ファイルを保存できませんでした："+e.message)}
+ finally{
+  window.__hokeMaterialAdding=false;
+  const currentButton=document.querySelector('#adminModuleBody button[onclick="window.hokeAddMaterial()"]');
+  if(currentButton){currentButton.disabled=false;currentButton.textContent=currentButton.dataset.originalText||"資料を登録";delete currentButton.dataset.originalText;}
+ }
 }
 async function openStoredMaterial(i){
  const m=getMaterials()[i];if(!m)return;
@@ -2446,9 +2456,10 @@ window.hokeOpenMaterial=openStoredMaterial;
 
 function renderMaterialList(){
  const root=$("mList");if(!root)return;const items=getMaterials();
- root.innerHTML=items.map((m,i)=>`<div class="tool-item"><div><strong>${esc(m.title)}</strong><small>${esc(m.fileName)} ・ ${fmtDate(m.createdAt)}</small></div><div class="tool-actions"><button type="button" onclick="window.hokeOpenMaterial(${i})">確認</button><button type="button" class="danger" onclick="window.hokeDeleteMaterial(${i})">削除</button></div></div>`).join("")||'<p class="hint">授業資料はまだ登録されていません。</p>';
+ root.innerHTML=items.map((m,i)=>`<div class="tool-item"><div><strong>${esc(m.title)}</strong><small>${esc(m.fileName)} ・ ${fmtDate(m.createdAt)} ・ 表示順 ${i+1}</small></div><div class="tool-actions"><button type="button" onclick="window.hokeMoveMaterial(${i},-1)" ${i===0?"disabled":""} aria-label="上へ移動">↑</button><button type="button" onclick="window.hokeMoveMaterial(${i},1)" ${i===items.length-1?"disabled":""} aria-label="下へ移動">↓</button><button type="button" onclick="window.hokeOpenMaterial(${i})">確認</button><button type="button" class="danger" onclick="window.hokeDeleteMaterial(${i})">削除</button></div></div>`).join("")||'<p class="hint">授業資料はまだ登録されていません。</p>';
  window.hokeOpenMaterial=openStoredMaterial;
- window.hokeDeleteMaterial=async i=>{if(!confirm("この資料を削除しますか？"))return;const items=getMaterials(),m=items.splice(i,1)[0];saveMaterials(items);try{await fileDelete(m.id)}catch(e){}renderMaterialList()};
+ window.hokeMoveMaterial=(i,delta)=>{const list=getMaterials(),to=i+delta;if(i<0||i>=list.length||to<0||to>=list.length)return;[list[i],list[to]]=[list[to],list[i]];if(saveMaterials(list))renderMaterialList();};
+ window.hokeDeleteMaterial=async i=>{if(!confirm("この資料を削除しますか？"))return;const list=getMaterials(),m=list.splice(i,1)[0];saveMaterials(list);try{await fileDelete(m.id)}catch(e){}renderMaterialList()};
 }
 window.renderMaterials=async function(){
  const root=$("lessonMaterials");if(!root)return;const items=getMaterials();
