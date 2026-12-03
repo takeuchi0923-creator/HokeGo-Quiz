@@ -2,7 +2,8 @@
   "name": "HokeGo～保健授業アプリ・ホケゴー～",
   "short_name": "HokeGo",
   "start_url": "./",
-  "display": "standalone",
+  "scope": "./",
+  "display": "browser",
   "background_color": "#123b35",
   "theme_color": "#123b35",
   "icons": [
