@@ -2479,25 +2479,107 @@ function renderSettingsManager(){
  window.hokeSaveSettings=()=>{saveSettings({shuffle:$("sShuffle").checked,showExplanation:$("sExplain").checked,questionFont:$("sFont").value});alert("設定を保存しました。")};
 }
 
-/* データ保存・復元 */
+/* データ保存・復元 v2：授業資料ファイル本体も含めて保存 */
+function validateQuestionData(units){
+ if(!Array.isArray(units)||!units.length)throw new Error("問題データがありません。");
+ let count=0;
+ for(const [ui,u] of units.entries()){
+  if(!u||typeof u.title!=="string"||!u.title.trim()||typeof u.group!=="string"||!Array.isArray(u.questions))throw new Error(`第${ui+1}単元の形式が正しくありません。`);
+  for(const [qi,q] of u.questions.entries()){
+   if(!q||typeof q.q!=="string"||!q.q.trim()||!Array.isArray(q.o)||q.o.length!==4||q.o.some(v=>typeof v!=="string"||!v.trim())||!Array.isArray(q.a)||q.a.length!==1||!Number.isInteger(q.a[0])||q.a[0]<0||q.a[0]>3||typeof q.e!=="string")throw new Error(`${u.title} の${qi+1}問目に不正な項目があります。`);
+   count++;
+  }
+ }
+ return {units:units.length,questions:count};
+}
+async function idbSnapshotFiles(){
+ const db=await idb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("files","readonly"),store=tx.objectStore("files");
+  const keysReq=store.getAllKeys(),valuesReq=store.getAll();
+  tx.oncomplete=()=>resolve(keysReq.result.map((id,i)=>({id:String(id),value:valuesReq.result[i]})));
+  tx.onerror=()=>reject(tx.error||new Error("授業資料の読み出しに失敗しました。"));
+ });
+}
+async function idbReplaceFiles(records){
+ const db=await idb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("files","readwrite"),store=tx.objectStore("files");
+  store.clear();
+  for(const item of records)store.put(item.value,item.id);
+  tx.oncomplete=()=>resolve(true);
+  tx.onerror=()=>reject(tx.error||new Error("授業資料ファイルの保存に失敗しました。"));
+  tx.onabort=()=>reject(tx.error||new Error("授業資料ファイルの保存が中断されました。"));
+ });
+}
+function validateMaterialRecords(materials,files,requireFiles){
+ if(!Array.isArray(materials))throw new Error("授業資料一覧の形式が正しくありません。");
+ const fileMap=new Map();
+ for(const item of files){
+  if(!item||typeof item.id!=="string"||!item.id||!item.value||typeof item.value.dataUrl!=="string"||!item.value.dataUrl.startsWith("data:")||typeof item.value.name!=="string")throw new Error("授業資料ファイルのデータが壊れています。");
+  if(fileMap.has(item.id))throw new Error("授業資料ファイルIDが重複しています。");
+  fileMap.set(item.id,item.value);
+ }
+ const ids=new Set();
+ for(const m of materials){
+  if(!m||typeof m.id!=="string"||!m.id||typeof m.title!=="string"||!m.title.trim()||typeof m.fileName!=="string")throw new Error("授業資料一覧に不正な項目があります。");
+  if(ids.has(m.id))throw new Error("授業資料IDが重複しています。");
+  ids.add(m.id);
+  if(requireFiles&&!fileMap.has(m.id))throw new Error(`「${m.title}」のファイル本体がバックアップにありません。`);
+ }
+ return true;
+}
 function renderBackupManager(){
- setAdminBody(`<div class="tool-card"><h3>データの保存・復元</h3><p>問題データ、登録ユーザー、授業資料の一覧、クイズ成績、設定をJSON形式で保存します。授業資料ファイル本体は個別に保管されるため、このバックアップには含まれません。</p>
-  <div class="tool-actions"><button type="button" onclick="window.hokeExportBackup()">バックアップを書き出す</button></div></div>
-  <div class="tool-card"><label>バックアップJSONを選択</label><input id="backupFile" type="file" accept=".json,application/json"><div class="tool-actions" style="margin-top:10px"><button type="button" class="secondary" onclick="window.hokeImportBackup()">バックアップを復元</button></div><p class="hint">復元すると、現在の同じ種類のデータはバックアップ内容に置き換わります。実行前に現在のデータも保存してください。</p></div>`);
- window.hokeExportBackup=()=>{
-  const payload={app:"HokeGo",version:1,createdAt:new Date().toISOString(),users:safeRead(KEYS.users,[]),questions:currentData(),materials:getMaterials(),settings:getSettings(),stats:safeRead(KEYS.stats,{}),optionOrders:safeRead(KEYS.orders,{})};
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="HokeGo_backup_"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);
+ setAdminBody(`<div class="tool-card"><h3>データの保存・復元</h3><p>問題データ、登録ユーザー、授業資料一覧とファイル本体、クイズ成績、設定をまとめてバックアップします。ファイル本体もこの端末のIndexedDBから読み出して保存します。</p>
+  <div class="tool-actions"><button type="button" id="backupExportButton" onclick="window.hokeExportBackup()">完全バックアップを書き出す</button></div><p class="hint">授業資料の数や容量によって、書き出しに時間がかかる場合があります。</p></div>
+  <div class="tool-card"><label>バックアップJSONを選択</label><input id="backupFile" type="file" accept=".json,application/json"><div class="tool-actions" style="margin-top:10px"><button type="button" class="secondary" onclick="window.hokeImportBackup()">バックアップを復元</button></div><p class="hint">復元前にバックアップ内容を検査します。現在のデータは確認後に置き換えます。旧形式（授業資料ファイル本体なし）のバックアップも読み込めますが、その場合、資料ファイルは復元されません。</p></div>`);
+ window.hokeExportBackup=async()=>{
+  const button=$("backupExportButton");if(button?.disabled)return;
+  if(button){button.disabled=true;button.textContent="バックアップ作成中…";}
+  try{
+   const materials=getMaterials();
+   const files=await idbSnapshotFiles();
+   validateMaterialRecords(materials,files,true);
+   const counts=validateQuestionData(currentData());
+   const payload={app:"HokeGo",version:2,createdAt:new Date().toISOString(),counts,users:safeRead(KEYS.users,[]),questions:currentData(),materials,materialFiles:files,settings:getSettings(),stats:safeRead(KEYS.stats,{}),optionOrders:safeRead(KEYS.orders,{})};
+   const json=JSON.stringify(payload),blob=new Blob([json],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+   a.href=url;a.download="HokeGo_complete_backup_"+new Date().toISOString().replace(/[:.]/g,"-").slice(0,19)+".json";document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+   alert(`完全バックアップを作成しました。\n問題：${counts.questions}問／単元：${counts.units}単元\n授業資料：${materials.length}件（ファイル本体を含む）\nファイル容量：約${(blob.size/1024/1024).toFixed(1)}MB`);
+  }catch(e){alert("バックアップを作成できませんでした。\n"+e.message);}
+  finally{if(button){button.disabled=false;button.textContent="完全バックアップを書き出す";}}
  };
- window.hokeImportBackup=()=>{
+ window.hokeImportBackup=async()=>{
   const file=$("backupFile").files[0];if(!file){alert("バックアップファイルを選択してください。");return}
-  const reader=new FileReader();reader.onload=()=>{
-   try{const d=JSON.parse(reader.result);if(d.app!=="HokeGo"||!Array.isArray(d.questions)){alert("HokeGoのバックアップファイルではありません。");return}
-    if(!confirm("現在のデータをバックアップ内容で置き換えます。よろしいですか？"))return;
-    safeWrite(KEYS.users,d.users||[]);safeWrite(KEYS.questions,d.questions);safeWrite(KEYS.materials,d.materials||[]);safeWrite(KEYS.settings,d.settings||{});safeWrite(KEYS.stats,d.stats||{});safeWrite(KEYS.orders,d.optionOrders||{});
-    alert("復元しました。画面を再読み込みしてください。");
-   }catch(e){alert("ファイルを読み込めませんでした。")}
-  };reader.readAsText(file);
+  if(file.size>1024*1024*1024){alert("バックアップファイルが大きすぎます（上限1GB）。");return}
+  try{
+   const text=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(reader.error||new Error("ファイルを読み込めません。"));reader.readAsText(file,"UTF-8");});
+   const d=JSON.parse(text);
+   if(d.app!=="HokeGo"||![1,2].includes(Number(d.version)))throw new Error("対応していないHokeGoバックアップです。");
+   const counts=validateQuestionData(d.questions);
+   if(d.counts&&(Number(d.counts.questions)!==counts.questions||Number(d.counts.units)!==counts.units))throw new Error("バックアップの問題数・単元数情報が一致しません。");
+   const users=d.users??[],materials=d.materials??[],settings=d.settings??{},stats=d.stats??{},orders=d.optionOrders??{};
+   if(!Array.isArray(users)||!Array.isArray(materials)||!settings||typeof settings!=="object"||Array.isArray(settings)||!stats||typeof stats!=="object"||Array.isArray(stats)||!orders||typeof orders!=="object"||Array.isArray(orders))throw new Error("バックアップ内の管理データ形式が正しくありません。");
+   const hasFiles=Number(d.version)>=2;
+   const files=hasFiles?d.materialFiles:[];
+   validateMaterialRecords(materials,files,hasFiles);
+   const questionTotal=counts.questions,materialTotal=materials.length;
+   const message=`バックアップ内容を確認しました。\n\n問題：${questionTotal}問／単元：${counts.units}単元\n授業資料：${materialTotal}件\n授業資料ファイル本体：${hasFiles?files.length+"件を復元":"旧形式のため含まれていません"}\n作成日時：${d.createdAt||"不明"}\n\n現在のデータをこの内容に置き換えます。よろしいですか？`;
+   if(!confirm(message))return;
+   const keys=[KEYS.users,KEYS.questions,KEYS.materials,KEYS.settings,KEYS.stats,KEYS.orders];
+   const previous=Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]));
+   let oldFiles=null;
+   try{
+    if(hasFiles){oldFiles=await idbSnapshotFiles();await idbReplaceFiles(files);}
+    const values={[KEYS.users]:users,[KEYS.questions]:d.questions,[KEYS.materials]:materials,[KEYS.settings]:settings,[KEYS.stats]:stats,[KEYS.orders]:orders};
+    for(const key of keys)localStorage.setItem(key,JSON.stringify(values[key]));
+   }catch(writeError){
+    for(const key of keys){if(previous[key]===null)localStorage.removeItem(key);else localStorage.setItem(key,previous[key]);}
+    if(hasFiles&&oldFiles)try{await idbReplaceFiles(oldFiles)}catch(rollbackError){console.error("授業資料の復旧に失敗しました",rollbackError)}
+    throw new Error("保存中にエラーが発生したため、可能な範囲で元の状態に戻しました。"+writeError.message);
+   }
+   alert(`復元しました。\n問題：${questionTotal}問／単元：${counts.units}単元\n${hasFiles?"授業資料ファイル本体も復元しました。":"旧形式のため授業資料ファイル本体は復元していません。"}\n画面を再読み込みしてください。`);
+  }catch(e){alert("復元できませんでした。\n"+e.message);}
  };
 }
 
