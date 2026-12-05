@@ -2090,14 +2090,18 @@ const ADMIN_MODULES={
  usage:["利用状況の確認","クイズの利用状況、アクセス数、学習状況などを確認する画面です。集計データとの接続は次段階で行います。"]
 };
 function openAdminModule(key){
- const item=ADMIN_MODULES[key];if(!item)return;
- $("adminModuleTitle").textContent=item[0];
+ const names={users:"ユーザー管理",questions:"問題データ管理",materials:"授業資料の管理",settings:"システム設定",backup:"データの保存・復元",usage:"利用状況の確認"};
+ if(!names[key])return;
+ $("adminModuleTitle").textContent=names[key];
  if(key==="users"){
   $("adminModuleBody").innerHTML='<div id="adminUserManager"></div>';
-  renderAdminUsers();
- }else{
-  $("adminModuleBody").textContent=item[1];
+  if(typeof renderAdminUsers==="function")renderAdminUsers();
  }
+ if(key==="questions"&&typeof renderQuestionManager==="function")renderQuestionManager();
+ if(key==="materials"&&typeof renderMaterialManager==="function")renderMaterialManager();
+ if(key==="settings"&&typeof renderSettingsManager==="function")renderSettingsManager();
+ if(key==="backup"&&typeof renderBackupManager==="function")renderBackupManager();
+ if(key==="usage"&&typeof renderUsageManager==="function")renderUsageManager();
  $("adminModulePanel").classList.remove("hidden");
 }
 const ADMIN_USERS_KEY="hokego_admin_users_v1";
