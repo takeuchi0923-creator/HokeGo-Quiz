@@ -2529,9 +2529,92 @@ function validateMaterialRecords(materials,files,requireFiles){
  }
  return true;
 }
+/* HokeGo 第2段階：GitHub静的配信（探究 Quest方式） */
+function hokeSafeAssetName(hash,ext){return 'material_'+hash.slice(0,24)+'.'+ext;}
+async function hokeSha256(blob){
+ if(!crypto||!crypto.subtle)throw new Error('SHA-256検証に必要なブラウザ機能が利用できません。HTTPS環境で実行してください。');
+ const digest=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+ return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function hokeCrc32(bytes){let c=0xffffffff;for(let i=0;i<bytes.length;i++){c^=bytes[i];for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^0xffffffff)>>>0;}
+function hokeZipStored(files){
+ const enc=new TextEncoder(),locals=[],centrals=[];let offset=0;
+ for(const file of files){
+  const name=enc.encode(file.name),data=file.data instanceof Uint8Array?file.data:new Uint8Array(file.data),crc=hokeCrc32(data);
+  const local=new Uint8Array(30+name.length);let v=new DataView(local.buffer);
+  v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x0800,true);v.setUint16(8,0,true);v.setUint32(14,crc,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,name.length,true);v.setUint16(28,0,true);local.set(name,30);locals.push(local,data);
+  const central=new Uint8Array(46+name.length);v=new DataView(central.buffer);v.setUint32(0,0x02014b50,true);v.setUint16(4,20,true);v.setUint16(6,20,true);v.setUint16(8,0x0800,true);v.setUint16(10,0,true);v.setUint32(16,crc,true);v.setUint32(20,data.length,true);v.setUint32(24,data.length,true);v.setUint16(28,name.length,true);v.setUint16(30,0,true);v.setUint16(32,0,true);v.setUint16(34,0,true);v.setUint16(36,0,true);v.setUint32(38,0,true);v.setUint32(42,offset,true);central.set(name,46);centrals.push(central);offset+=local.length+data.length;
+ }
+ const centralSize=centrals.reduce((n,x)=>n+x.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);
+ return new Blob([...locals,...centrals,end],{type:'application/zip'});
+}
+function hokeDownloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),180000);}
+async function hokeBlobFromDataUrl(dataUrl){const response=await fetch(dataUrl);if(!response.ok)throw new Error('授業資料ファイルを読み出せません。');return await response.blob();}
+async function hokeBuildPublishPackage(){
+ const units=currentData(),counts=validateQuestionData(units),materials=getMaterials(),stored=await idbSnapshotFiles();
+ validateMaterialRecords(materials,stored,true);
+ const storedMap=new Map(stored.map(x=>[x.id,x.value]));
+ const files=[],manifestMaterials=[];
+ for(let i=0;i<materials.length;i++){
+  const m=materials[i],storedFile=storedMap.get(m.id);
+  if(!storedFile||typeof storedFile.dataUrl!=='string')throw new Error('授業資料のファイル本体が見つかりません：'+(m.fileName||m.title));
+  const blob=await hokeBlobFromDataUrl(storedFile.dataUrl),hash=await hokeSha256(blob);
+  const ext=(String(m.fileName||storedFile.name||'').match(/\.([a-z0-9]+)$/i)||[])[1]?.toLowerCase()||'pdf';
+  const asset='materials/'+hokeSafeAssetName(hash,ext);
+  manifestMaterials.push({id:String(m.id),name:String(m.fileName||storedFile.name||('material-'+(i+1)+'.'+ext)),title:String(m.title||m.fileName||''),description:String(m.description||''),type:String(m.type||blob.type||'application/pdf'),mime:String(blob.type||'application/octet-stream'),size:blob.size,version:hash,url:asset,sortOrder:i});
+  if(!files.some(f=>f.name===asset))files.push({name:asset,data:new Uint8Array(await blob.arrayBuffer())});
+ }
+ const questionsBytes=new TextEncoder().encode(JSON.stringify(units,null,2));
+ const questionsBlob=new Blob([JSON.stringify(units)],{type:'application/json'}),questionsHash=await hokeSha256(questionsBlob);
+ const materialManifest={format:'hokego-materials',version:2,generatedAt:new Date().toISOString(),counts:{materials:manifestMaterials.length,pdfFiles:manifestMaterials.filter(x=>x.type==='pdf'||x.mime==='application/pdf').length},materials:manifestMaterials};
+ const materialsBytes=new TextEncoder().encode(JSON.stringify(materialManifest,null,2));
+ const packageManifest={app:'HokeGo',format:'hokego-distribution',version:2,generatedAt:new Date().toISOString(),sourceBackupVersion:2,counts:{units:counts.units,questions:counts.questions,materials:manifestMaterials.length,pdfFiles:materialManifest.counts.pdfFiles},files:{questions:'data/questions.json',materials:'materials.json'},versions:{questions:questionsHash,materials:await hokeSha256(new Blob([materialsBytes]))}};
+ const enc=new TextEncoder();
+ files.unshift({name:'UPLOAD_GUIDE.txt',data:enc.encode('HokeGo GitHub配信用セット（第2段階）\n\n1. このZIPをPCで展開します。\n2. manifest.json、materials.json、data/questions.json、materialsフォルダ内の各ファイルをGitHubリポジトリ直下へアップロードします。\n3. ZIPファイル自体はGitHubへアップロードしません。\n4. index.html等のアプリ本体は、アプリ機能を更新するときだけ別途更新します。問題・授業資料の更新だけなら配信用ファイルの差し替えで反映できます。\n5. Google Drive用の完全バックアップは別途作成し、個人Google Driveへ保管してください。\n\nGitHubブラウザ画面でのアップロードは1ファイル25MB未満を目安にしてください。大きいファイルはGitHub Desktop等を利用してください。'))});
+ files.unshift({name:'materials.json',data:materialsBytes});
+ files.unshift({name:'data/questions.json',data:questionsBytes});
+ files.unshift({name:'manifest.json',data:enc.encode(JSON.stringify(packageManifest,null,2))});
+ return {blob:hokeZipStored(files),counts,materials:manifestMaterials.length,largest:Math.max(0,...files.filter(f=>/\.pdf$/i.test(f.name)).map(f=>f.data.length))};
+}
+async function hokeSyncPublishedData(){
+ if(!/^https?:$/.test(location.protocol))return false;
+ try{
+  const manifestUrl=new URL('./manifest.json',location.href);manifestUrl.searchParams.set('_',String(Date.now()));
+  const mr=await fetch(manifestUrl.href,{cache:'no-store',credentials:'same-origin'});if(!mr.ok)throw new Error('manifest.json HTTP '+mr.status);
+  const manifest=await mr.json();if(manifest.app!=='HokeGo'||manifest.format!=='hokego-distribution'||Number(manifest.version)!==2)throw new Error('配信manifestの形式が違います。');
+  const qPath=manifest.files?.questions||'data/questions.json',qUrl=new URL(qPath,manifestUrl);
+  const qr=await fetch(qUrl.href,{cache:'no-store',credentials:'same-origin'});if(!qr.ok)throw new Error('問題データ HTTP '+qr.status);
+  const qData=await qr.json(),qCounts=validateQuestionData(qData);
+  if(manifest.counts&&(Number(manifest.counts.questions)!==qCounts.questions||Number(manifest.counts.units)!==qCounts.units))throw new Error('問題数・単元数がmanifestと一致しません。');
+  const qBlob=new Blob([JSON.stringify(qData)],{type:'application/json'});if(manifest.versions?.questions&&await hokeSha256(qBlob)!==manifest.versions.questions)throw new Error('問題データのSHA-256検証に失敗しました。');
+  saveQuestionData(qData);
+  const mUrl=new URL(manifest.files?.materials||'materials.json',manifestUrl);const res=await fetch(mUrl.href,{cache:'no-store',credentials:'same-origin'});if(!res.ok)throw new Error('materials.json HTTP '+res.status);
+  const pack=await res.json();if(pack.format!=='hokego-materials'||Number(pack.version)!==2||!Array.isArray(pack.materials))throw new Error('授業資料一覧の形式が違います。');
+  const current=getMaterials(),published=current.filter(x=>x.publishedKey),local=current.filter(x=>!x.publishedKey),oldByKey=new Map(published.map(x=>[x.publishedKey,x])),next=[];
+  for(const item of pack.materials){
+   if(!item||!item.id||!item.url||!item.version||!item.name)throw new Error('授業資料一覧に不正な項目があります。');
+   const key=String(item.id),old=oldByKey.get(key);let fileRecord=null;
+   if(old&&old.publishedVersion===item.version)fileRecord=await fileGet(old.id);
+   if(!fileRecord||typeof fileRecord.dataUrl!=='string'){
+    const assetUrl=new URL(item.url,mUrl);if(assetUrl.origin!==location.origin)throw new Error('授業資料の配信先ドメインが一致しません。');
+    const fr=await fetch(assetUrl.href,{cache:'no-store',credentials:'same-origin'});if(!fr.ok)throw new Error('PDF取得失敗：'+item.name+' HTTP '+fr.status);
+    const blob=await fr.blob();if(item.size&&blob.size!==Number(item.size))throw new Error('ファイル容量が一致しません：'+item.name);
+    if(await hokeSha256(blob)!==item.version)throw new Error('PDFのSHA-256検証に失敗しました：'+item.name);
+    const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||new Error('PDF読込失敗'));reader.readAsDataURL(blob)});
+    const id=old?old.id:'pub_'+key;fileRecord={name:item.name,type:item.mime||item.type||'application/pdf',dataUrl};await filePut(id,fileRecord);
+   }
+   const id=old?old.id:'pub_'+key;next.push({id,title:String(item.title||item.name),description:String(item.description||''),fileName:String(item.name),type:String(item.type||'pdf'),createdAt:item.createdAt||item.version,publishedKey:key,publishedVersion:item.version,sortOrder:Number(item.sortOrder)||0});
+  }
+  const keep=new Set(next.map(x=>x.publishedKey));for(const old of published){if(!keep.has(old.publishedKey))try{await fileDelete(old.id)}catch(e){}}
+  saveMaterials([...local,...next]);
+  return true;
+ }catch(e){console.info('HokeGo配信データの更新をスキップしました。端末内の保存済みデータを使用します。',e);return false;}
+}
+
 function renderBackupManager(){
  setAdminBody(`<div class="tool-card"><h3>データの保存・復元</h3><p>問題データ、登録ユーザー、授業資料一覧とファイル本体、クイズ成績、設定をまとめてバックアップします。ファイル本体もこの端末のIndexedDBから読み出して保存します。</p>
   <div class="tool-actions"><button type="button" id="backupExportButton" onclick="window.hokeExportBackup()">完全バックアップを書き出す</button></div><p class="hint">授業資料の数や容量によって、書き出しに時間がかかる場合があります。</p></div>
+  <div class="tool-card"><h3>GitHub配信用セットの作成</h3><p>問題データと授業資料PDFを分離し、探究 Questと同じ方式で配信用ZIPを作成します。ZIPを展開して、manifest.json・data/questions.json・materials.json・materialsフォルダをGitHubリポジトリ直下へアップロードします。</p><div class="tool-actions"><button type="button" id="publishExportButton" onclick="window.hokeExportPublishPackage()">GitHub配信用セットを書き出す（ZIP）</button></div><p class="hint">ZIP自体はGitHubへアップロードしません。教材・問題の更新だけなら、今後は配信用ファイルだけを差し替えます。Google Drive用の完全バックアップとは別に保管してください。</p></div>
   <div class="tool-card"><label>バックアップJSONを選択</label><input id="backupFile" type="file" accept=".json,application/json"><div class="tool-actions" style="margin-top:10px"><button type="button" class="secondary" onclick="window.hokeImportBackup()">バックアップを復元</button></div><p class="hint">復元前にバックアップ内容を検査します。現在のデータは確認後に置き換えます。旧形式（授業資料ファイル本体なし）のバックアップも読み込めますが、その場合、資料ファイルは復元されません。</p></div>`);
  window.hokeExportBackup=async()=>{
   const button=$("backupExportButton");if(button?.disabled)return;
@@ -2581,6 +2664,16 @@ function renderBackupManager(){
    alert(`復元しました。\n問題：${questionTotal}問／単元：${counts.units}単元\n${hasFiles?"授業資料ファイル本体も復元しました。":"旧形式のため授業資料ファイル本体は復元していません。"}\n画面を再読み込みしてください。`);
   }catch(e){alert("復元できませんでした。\n"+e.message);}
  };
+ window.hokeExportPublishPackage=async()=>{
+  const button=$("publishExportButton");if(button?.disabled)return;
+  if(button){button.disabled=true;button.textContent="配信用ZIPを作成中…";}
+  try{
+   const result=await hokeBuildPublishPackage();
+   hokeDownloadBlob(result.blob,"HokeGo_GitHub_publish_"+new Date().toISOString().slice(0,10)+".zip");
+   alert(`GitHub配信用ZIPを作成しました。\n\n単元：${result.counts.units}単元\n問題：${result.counts.questions}問\n授業資料：${result.materials}件\nZIP容量：約${(result.blob.size/1024/1024).toFixed(1)}MB\n最大PDF：約${(result.largest/1024/1024).toFixed(1)}MB\n\nZIPを展開し、UPLOAD_GUIDE.txtの手順でGitHubへアップロードしてください。`);
+  }catch(e){console.error(e);alert("GitHub配信用ZIPを作成できませんでした。\n"+e.message);}
+  finally{if(button){button.disabled=false;button.textContent="GitHub配信用セットを書き出す（ZIP）";}}
+ };
 }
 
 /* 利用状況 */
@@ -2603,7 +2696,7 @@ function restoreQuestionData(){
   else persistInitialQuestionData();
  }catch(e){console.warn("問題データを復元できませんでした",e)}
 }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",restoreQuestionData,{once:true});else restoreQuestionData();
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{restoreQuestionData();hokeSyncPublishedData();},{once:true});else{restoreQuestionData();hokeSyncPublishedData();}
 })();
 </script>
 
