@@ -1,0 +1,13 @@
+HokeGo GitHub Pages 置き換え用ファイル
+
+このZIPを展開すると、index.html、assets、css、js、data、materials等が同じ階層にあります。
+GitHubリポジトリの main ブランチ直下に、展開した中身をフォルダ構造を保ったままアップロードしてください。
+ZIPファイル自体をリポジトリに置くだけでは動作しません。
+
+必須の配信データ構造：
+- manifest.json
+- materials.json
+- data/questions.json
+- materials/（PDF 7ファイル）
+
+既存ファイルを削除する前に、現在のリポジトリをZIP等でバックアップしてください。
