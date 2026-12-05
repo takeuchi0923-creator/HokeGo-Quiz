@@ -2081,29 +2081,7 @@ window.addEventListener("DOMContentLoaded",restoreAdminSession);
 if(document.readyState!=="loading") restoreAdminSession();
 
 
-const ADMIN_MODULES={
- users:["ユーザー管理","管理者・教員・利用者のアカウント管理を行う画面です。ユーザー一覧、権限、登録状態などの管理機能をここに実装します。"],
- questions:["問題データ管理","保健クイズの問題・選択肢・正解・解説を追加、編集、削除する機能を配置します。既存の問題データはこの段階では変更していません。"],
- materials:["授業資料の管理","授業資料の追加、PDF・PowerPointの登録、授業回ごとの整理を行う機能を配置します。"],
- settings:["システム設定","アプリ全体の表示・運用設定、管理者設定などを行う画面です。"],
- backup:["データの保存・復元","アプリのデータを書き出して保存し、必要時に復元する機能を配置します。実際のバックアップ処理は次段階で接続します。"],
- usage:["利用状況の確認","クイズの利用状況、アクセス数、学習状況などを確認する画面です。集計データとの接続は次段階で行います。"]
-};
-function openAdminModule(key){
- const names={users:"ユーザー管理",questions:"問題データ管理",materials:"授業資料の管理",settings:"システム設定",backup:"データの保存・復元",usage:"利用状況の確認"};
- if(!names[key])return;
- $("adminModuleTitle").textContent=names[key];
- if(key==="users"){
-  $("adminModuleBody").innerHTML='<div id="adminUserManager"></div>';
-  if(typeof renderAdminUsers==="function")renderAdminUsers();
- }
- if(key==="questions"&&typeof renderQuestionManager==="function")renderQuestionManager();
- if(key==="materials"&&typeof renderMaterialManager==="function")renderMaterialManager();
- if(key==="settings"&&typeof renderSettingsManager==="function")renderSettingsManager();
- if(key==="backup"&&typeof renderBackupManager==="function")renderBackupManager();
- if(key==="usage"&&typeof renderUsageManager==="function")renderUsageManager();
- $("adminModulePanel").classList.remove("hidden");
-}
+/* 旧管理画面の仮表示処理を削除。後半の実装版 openAdminModule に一本化。 */
 const ADMIN_USERS_KEY="hokego_admin_users_v1";
 function getAdminUsers(){try{return JSON.parse(localStorage.getItem(ADMIN_USERS_KEY)||"[]")}catch(e){return []}}
 function saveAdminUsers(users){localStorage.setItem(ADMIN_USERS_KEY,JSON.stringify(users))}
