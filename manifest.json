@@ -11,7 +11,7 @@
     "pdfFiles": 7
   },
   "files": {
-    "questions": "data/questions.json",
+    "questions": "questions.json",
     "materials": "materials.json"
   },
   "versions": {
