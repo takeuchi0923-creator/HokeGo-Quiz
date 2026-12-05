@@ -2574,7 +2574,7 @@ async function hokeBuildPublishPackage(){
  const materialsBytes=new TextEncoder().encode(JSON.stringify(materialManifest,null,2));
  const packageManifest={app:'HokeGo',format:'hokego-distribution',version:2,generatedAt:new Date().toISOString(),sourceBackupVersion:2,counts:{units:counts.units,questions:counts.questions,materials:manifestMaterials.length,pdfFiles:materialManifest.counts.pdfFiles},files:{questions:'data/questions.json',materials:'materials.json'},versions:{questions:questionsHash,materials:await hokeSha256(new Blob([materialsBytes]))}};
  const enc=new TextEncoder();
- files.unshift({name:'UPLOAD_GUIDE.txt',data:enc.encode('HokeGo GitHub配信用セット（第2段階）\n\n1. このZIPをPCで展開します。\n2. manifest.json、materials.json、data/questions.json、materialsフォルダ内の各ファイルをGitHubリポジトリ直下へアップロードします。\n3. ZIPファイル自体はGitHubへアップロードしません。\n4. index.html等のアプリ本体は、アプリ機能を更新するときだけ別途更新します。問題・授業資料の更新だけなら配信用ファイルの差し替えで反映できます。\n5. Google Drive用の完全バックアップは別途作成し、個人Google Driveへ保管してください。\n\nGitHubブラウザ画面でのアップロードは1ファイル25MB未満を目安にしてください。大きいファイルはGitHub Desktop等を利用してください。'))});
+ files.unshift({name:'UPLOAD_GUIDE.txt',data:enc.encode('HokeGo GitHub配信用セット（第2段階）\n\n1. このZIPをPCで展開します。\n2. manifest.json、materials.json、data/questions.json、materialsフォルダ内の各ファイルをGitHubリポジトリ直下へアップロードします。\n3. ZIPファイル自体はGitHubへアップロードしません。\n4. index.html等のアプリ本体は、アプリ機能を更新するときだけ別途更新します。問題・授業資料の更新だけなら配信用ファイルの差し替えで反映できます。\n5. Google Drive用の完全バックアップは別途作成し、個人Google Driveへ保管してください。\n\nGitHubブラウザ画面でのアップロードは1ファイル25MB未満を目安にしてください。大きいファイルはGitHub Desktop等を利用してください。')});
  files.unshift({name:'materials.json',data:materialsBytes});
  files.unshift({name:'data/questions.json',data:questionsBytes});
  files.unshift({name:'manifest.json',data:enc.encode(JSON.stringify(packageManifest,null,2))});
