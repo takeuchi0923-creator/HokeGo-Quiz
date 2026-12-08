@@ -1,12 +1,10 @@
 {
   "format": "hokego-materials",
   "version": 2,
-  "generatedAt": "2026-12-05T20:10:00+09:00",
-  "sourceBackupVersion": 2,
-  "sourceBackupCreatedAt": "2026-12-04T00:40:14.968Z",
+  "generatedAt": "2026-12-08T01:28:58.403Z",
   "counts": {
-    "materials": 7,
-    "pdfFiles": 7
+    "materials": 17,
+    "pdfFiles": 17
   },
   "materials": [
     {
@@ -14,77 +12,204 @@
       "name": "1-01.02_私たちの健康のすがた.pdf",
       "title": "1-01.02_私たちの健康のすがた",
       "description": "",
-      "quest": 0,
-      "version": "e542593c044a546b042402e4e417e6c3a7812f0446089a4970264e142a813bbb",
+      "type": "pdf",
       "mime": "application/pdf",
       "size": 6989287,
-      "url": "material_e542593c044a546b0424.pdf"
+      "version": "e542593c044a546b042402e4e417e6c3a7812f0446089a4970264e142a813bbb",
+      "url": "materials/material_e542593c044a546b042402e4.pdf",
+      "sortOrder": 0
     },
     {
       "id": "mat_1796284427970_n6aigd",
       "name": "1-03.04_生活習慣病、がん①.pdf",
       "title": "1-03.04_生活習慣病、がん①",
       "description": "",
-      "quest": 0,
-      "version": "b0d8055c6808de87c585ddabfe7d8c84c6c93402208f9f32fda7f6da0119883f",
+      "type": "pdf",
       "mime": "application/pdf",
       "size": 3956417,
-      "url": "material_b0d8055c6808de87c585.pdf"
+      "version": "b0d8055c6808de87c585ddabfe7d8c84c6c93402208f9f32fda7f6da0119883f",
+      "url": "materials/material_b0d8055c6808de87c585ddab.pdf",
+      "sortOrder": 1
     },
     {
       "id": "mat_1796284442648_0lltwj",
       "name": "1-05_がん治療と回復.pdf",
       "title": "1-05_がん治療と回復",
       "description": "",
-      "quest": 0,
-      "version": "fb44249e307fb6e3ea93c2bb2361d91a29e8f9832f8bca723ac70ab262a27662",
+      "type": "pdf",
       "mime": "application/pdf",
       "size": 1587375,
-      "url": "material_fb44249e307fb6e3ea93.pdf"
+      "version": "fb44249e307fb6e3ea93c2bb2361d91a29e8f9832f8bca723ac70ab262a27662",
+      "url": "materials/material_fb44249e307fb6e3ea93c2bb.pdf",
+      "sortOrder": 2
     },
     {
       "id": "mat_1796284457611_oao094",
       "name": "1-08_休養睡眠と健康.pdf",
       "title": "1-08_休養睡眠と健康",
       "description": "",
-      "quest": 0,
-      "version": "2d79d5714a5998708b80a778ff33e86af05bdafd3d19ff713ef0596f7a860758",
+      "type": "pdf",
       "mime": "application/pdf",
       "size": 4259001,
-      "url": "material_2d79d5714a5998708b80.pdf"
+      "version": "2d79d5714a5998708b80a778ff33e86af05bdafd3d19ff713ef0596f7a860758",
+      "url": "materials/material_2d79d5714a5998708b80a778.pdf",
+      "sortOrder": 3
     },
     {
       "id": "mat_1796284478336_rrkpsw",
       "name": "2-01_事故の現状と発生要因.pdf",
       "title": "2-01_事故の現状と発生要因",
       "description": "",
-      "quest": 0,
-      "version": "56ae0e262538e116640da719fd520602e1e814b0d8f9d1cb6229cac4c83d0a15",
+      "type": "pdf",
       "mime": "application/pdf",
       "size": 3438691,
-      "url": "material_56ae0e262538e116640d.pdf"
+      "version": "56ae0e262538e116640da719fd520602e1e814b0d8f9d1cb6229cac4c83d0a15",
+      "url": "materials/material_56ae0e262538e116640da719.pdf",
+      "sortOrder": 4
     },
     {
       "id": "mat_1796284546414_4mdpom",
       "name": "2-03.04.05_交通安全・応急手当.pdf",
       "title": "2-03.04.05_交通安全・応急手当",
       "description": "",
-      "quest": 0,
-      "version": "b336ee59786787e0a670857d9da4bd469547b5527bc2d02e4311d9483a8e24ee",
+      "type": "pdf",
       "mime": "application/pdf",
       "size": 5627767,
-      "url": "material_b336ee59786787e0a670.pdf"
+      "version": "b336ee59786787e0a670857d9da4bd469547b5527bc2d02e4311d9483a8e24ee",
+      "url": "materials/material_b336ee59786787e0a670857d.pdf",
+      "sortOrder": 5
     },
     {
       "id": "mat_1796284782021_cbtdsb",
       "name": "2-02_安全な社会の形成.pdf",
       "title": "2-02_安全な社会の形成",
       "description": "",
-      "quest": 0,
-      "version": "75083ced9380473e09646cb77c18aa906e385c7422a3871b7f13ee844773b632",
+      "type": "pdf",
       "mime": "application/pdf",
       "size": 3859661,
-      "url": "material_75083ced9380473e0964.pdf"
+      "version": "75083ced9380473e09646cb77c18aa906e385c7422a3871b7f13ee844773b632",
+      "url": "materials/material_75083ced9380473e09646cb7.pdf",
+      "sortOrder": 6
+    },
+    {
+      "id": "pub_mat_1796284384439_lvf707",
+      "name": "1-01.02_私たちの健康のすがた.pdf",
+      "title": "1-01.02_私たちの健康のすがた",
+      "description": "",
+      "type": "pdf",
+      "mime": "application/pdf",
+      "size": 6989287,
+      "version": "e542593c044a546b042402e4e417e6c3a7812f0446089a4970264e142a813bbb",
+      "url": "materials/material_e542593c044a546b042402e4.pdf",
+      "sortOrder": 7
+    },
+    {
+      "id": "pub_mat_1796284427970_n6aigd",
+      "name": "1-03.04_生活習慣病、がん①.pdf",
+      "title": "1-03.04_生活習慣病、がん①",
+      "description": "",
+      "type": "pdf",
+      "mime": "application/pdf",
+      "size": 3956417,
+      "version": "b0d8055c6808de87c585ddabfe7d8c84c6c93402208f9f32fda7f6da0119883f",
+      "url": "materials/material_b0d8055c6808de87c585ddab.pdf",
+      "sortOrder": 8
+    },
+    {
+      "id": "pub_mat_1796284442648_0lltwj",
+      "name": "1-05_がん治療と回復.pdf",
+      "title": "1-05_がん治療と回復",
+      "description": "",
+      "type": "pdf",
+      "mime": "application/pdf",
+      "size": 1587375,
+      "version": "fb44249e307fb6e3ea93c2bb2361d91a29e8f9832f8bca723ac70ab262a27662",
+      "url": "materials/material_fb44249e307fb6e3ea93c2bb.pdf",
+      "sortOrder": 9
+    },
+    {
+      "id": "pub_mat_1796284457611_oao094",
+      "name": "1-08_休養睡眠と健康.pdf",
+      "title": "1-08_休養睡眠と健康",
+      "description": "",
+      "type": "pdf",
+      "mime": "application/pdf",
+      "size": 4259001,
+      "version": "2d79d5714a5998708b80a778ff33e86af05bdafd3d19ff713ef0596f7a860758",
+      "url": "materials/material_2d79d5714a5998708b80a778.pdf",
+      "sortOrder": 10
+    },
+    {
+      "id": "pub_mat_1796284478336_rrkpsw",
+      "name": "2-01_事故の現状と発生要因.pdf",
+      "title": "2-01_事故の現状と発生要因",
+      "description": "",
+      "type": "pdf",
+      "mime": "application/pdf",
+      "size": 3438691,
+      "version": "56ae0e262538e116640da719fd520602e1e814b0d8f9d1cb6229cac4c83d0a15",
+      "url": "materials/material_56ae0e262538e116640da719.pdf",
+      "sortOrder": 11
+    },
+    {
+      "id": "pub_mat_1796284546414_4mdpom",
+      "name": "2-03.04.05_交通安全・応急手当.pdf",
+      "title": "2-03.04.05_交通安全・応急手当",
+      "description": "",
+      "type": "pdf",
+      "mime": "application/pdf",
+      "size": 5627767,
+      "version": "b336ee59786787e0a670857d9da4bd469547b5527bc2d02e4311d9483a8e24ee",
+      "url": "materials/material_b336ee59786787e0a670857d.pdf",
+      "sortOrder": 12
+    },
+    {
+      "id": "pub_mat_1796284782021_cbtdsb",
+      "name": "2-02_安全な社会の形成.pdf",
+      "title": "2-02_安全な社会の形成",
+      "description": "",
+      "type": "pdf",
+      "mime": "application/pdf",
+      "size": 3859661,
+      "version": "75083ced9380473e09646cb77c18aa906e385c7422a3871b7f13ee844773b632",
+      "url": "materials/material_75083ced9380473e09646cb7.pdf",
+      "sortOrder": 13
+    },
+    {
+      "id": "mat_1796693197085_nl3cqz",
+      "name": "薬物乱用エキスパートA.pdf",
+      "title": "薬物乱用エキスパートA",
+      "description": "ジグソー学習用資料",
+      "type": "pdf",
+      "mime": "application/pdf",
+      "size": 4139467,
+      "version": "0db71995ddb4668cf1d24420ee9bf31327cc845df744861fb01e21dd8ab644fb",
+      "url": "materials/material_0db71995ddb4668cf1d24420.pdf",
+      "sortOrder": 14
+    },
+    {
+      "id": "mat_1796693218252_slgxxu",
+      "name": "薬物乱用エキスパートB.pdf",
+      "title": "薬物乱用エキスパートB",
+      "description": "ジグソー学習用資料",
+      "type": "pdf",
+      "mime": "application/pdf",
+      "size": 3929117,
+      "version": "81e3c9f4cf1e75865ccfaa6ef677313cc12fb59d47e3984dcfe487218ab08a75",
+      "url": "materials/material_81e3c9f4cf1e75865ccfaa6e.pdf",
+      "sortOrder": 15
+    },
+    {
+      "id": "mat_1796693242709_56jajq",
+      "name": "薬物乱用エキスパートC.pdf",
+      "title": "薬物乱用エキスパートC",
+      "description": "ジグソー学習用資料",
+      "type": "pdf",
+      "mime": "application/pdf",
+      "size": 3428759,
+      "version": "cff752b46b08f445fda6815ce282663c0bd011aa97199d7aaa3a5d33ae754937",
+      "url": "materials/material_cff752b46b08f445fda6815c.pdf",
+      "sortOrder": 16
     }
   ]
 }

@@ -1,13 +1,9 @@
-HokeGo GitHub Pages 置き換え用ファイル
+HokeGo GitHub配信用セット（第2段階）
 
-このZIPを展開すると、index.html、assets、css、js、data、materials等が同じ階層にあります。
-GitHubリポジトリの main ブランチ直下に、展開した中身をフォルダ構造を保ったままアップロードしてください。
-ZIPファイル自体をリポジトリに置くだけでは動作しません。
+1. このZIPをPCで展開します。
+2. manifest.json、materials.json、data/questions.json、materialsフォルダ内の各ファイルをGitHubリポジトリ直下へアップロードします。
+3. ZIPファイル自体はGitHubへアップロードしません。
+4. index.html等のアプリ本体は、アプリ機能を更新するときだけ別途更新します。問題・授業資料の更新だけなら配信用ファイルの差し替えで反映できます。
+5. Google Drive用の完全バックアップは別途作成し、個人Google Driveへ保管してください。
 
-必須の配信データ構造：
-- manifest.json
-- materials.json
-- data/questions.json
-- materials/（PDF 7ファイル）
-
-既存ファイルを削除する前に、現在のリポジトリをZIP等でバックアップしてください。
+GitHubブラウザ画面でのアップロードは1ファイル25MB未満を目安にしてください。大きいファイルはGitHub Desktop等を利用してください。
