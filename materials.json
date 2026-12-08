@@ -1,10 +1,10 @@
 {
   "format": "hokego-materials",
   "version": 2,
-  "generatedAt": "2026-12-08T01:28:58.403Z",
+  "generatedAt": "2026-12-08T03:58:24.402Z",
   "counts": {
-    "materials": 17,
-    "pdfFiles": 17
+    "materials": 15,
+    "pdfFiles": 15
   },
   "materials": [
     {
@@ -176,40 +176,16 @@
       "sortOrder": 13
     },
     {
-      "id": "mat_1796693197085_nl3cqz",
-      "name": "薬物乱用エキスパートA.pdf",
-      "title": "薬物乱用エキスパートA",
-      "description": "ジグソー学習用資料",
+      "id": "mat_1796702282724_9jxo0n",
+      "name": "1-11_薬物乱用と健康.pdf",
+      "title": "1-11_薬物乱用と健康",
+      "description": "ジグソー学習資料",
       "type": "pdf",
       "mime": "application/pdf",
-      "size": 4139467,
-      "version": "0db71995ddb4668cf1d24420ee9bf31327cc845df744861fb01e21dd8ab644fb",
-      "url": "materials/material_0db71995ddb4668cf1d24420.pdf",
+      "size": 2538585,
+      "version": "42bc09aaaa934274e11b7b2ce7e8777224c975293c72e39d60b3f6306ba2f4b4",
+      "url": "materials/material_42bc09aaaa934274e11b7b2c.pdf",
       "sortOrder": 14
-    },
-    {
-      "id": "mat_1796693218252_slgxxu",
-      "name": "薬物乱用エキスパートB.pdf",
-      "title": "薬物乱用エキスパートB",
-      "description": "ジグソー学習用資料",
-      "type": "pdf",
-      "mime": "application/pdf",
-      "size": 3929117,
-      "version": "81e3c9f4cf1e75865ccfaa6ef677313cc12fb59d47e3984dcfe487218ab08a75",
-      "url": "materials/material_81e3c9f4cf1e75865ccfaa6e.pdf",
-      "sortOrder": 15
-    },
-    {
-      "id": "mat_1796693242709_56jajq",
-      "name": "薬物乱用エキスパートC.pdf",
-      "title": "薬物乱用エキスパートC",
-      "description": "ジグソー学習用資料",
-      "type": "pdf",
-      "mime": "application/pdf",
-      "size": 3428759,
-      "version": "cff752b46b08f445fda6815ce282663c0bd011aa97199d7aaa3a5d33ae754937",
-      "url": "materials/material_cff752b46b08f445fda6815c.pdf",
-      "sortOrder": 16
     }
   ]
 }
