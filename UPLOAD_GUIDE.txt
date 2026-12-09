@@ -1,6 +1,32 @@
-HokeGo GitHub配信用セット（62単元・1,090問 検証版）
+HokeGo GitHub Pages data update (54 units / 1,090 questions)
 
-このZIPは検証用です。本番GitHubへアップロードする前に、必ずPC・iPadで動作確認してください。
-ZIPを展開し、manifest.json、materials.json、data/questions.json、materialsフォルダを
-GitHubリポジトリ直下の同じ階層へ配置します。ZIP自体はアップロードしません。
-index.html等のアプリ本体は、別途提供する検証版HTMLを使用します。
+Upload the contents of this ZIP to the ROOT of the existing GitHub repository.
+Keep the folder structure.
+
+Upload these 5 top-level items:
+- data/ (contains questions.json)
+- materials/ (contains 8 PDF files)
+- manifest.json
+- materials.json
+- UPLOAD_GUIDE.txt
+
+Do NOT upload this ZIP file itself.
+Do NOT upload the Excel or master JSON working files.
+Do NOT replace index.html, app.js, css, js, or assets for this data-only update.
+Do NOT delete the existing repository contents.
+
+Important:
+- data/questions.json is an ARRAY, matching the current live app's expected format.
+- manifest.json declares 54 units and 1,090 questions.
+- Question content (question text, options, answer, explanation, level) is preserved.
+- The two previously excluded fictional case questions remain excluded.
+- Standalone "追加問題 01〜07" units have been merged into the corresponding existing units.
+- "健康に関する環境づくりと社会参加" has been merged into "19 健康に関する環境づくり".
+- Materials and PDF files are unchanged.
+
+After upload:
+1. Check data/questions.json exists at repository root under data/.
+2. Check manifest.json is at repository root.
+3. Open GitHub Pages and verify the 1st field shows 19 units, not 26.
+4. Verify all four fields' unit counts: 19 / 6 / 13 / 16.
+5. Test on PC before testing on iPad.
