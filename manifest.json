@@ -2,11 +2,11 @@
   "app": "HokeGo",
   "format": "hokego-distribution",
   "version": 2,
-  "generatedAt": "2026-12-08T05:28:30.982Z",
+  "generatedAt": "2026-12-09T00:34:16.490474+00:00",
   "sourceBackupVersion": 2,
   "counts": {
-    "units": 82,
-    "questions": 1092,
+    "units": 62,
+    "questions": 1090,
     "materials": 8,
     "pdfFiles": 8
   },
@@ -15,7 +15,7 @@
     "materials": "materials.json"
   },
   "versions": {
-    "questions": "fa7a1dcdc9eff7c67e81685f9514fce8f0d5b8311920a96fcad550aea7b1adf3",
+    "questions": "40693e95fb80e0759b113258f49636c96a8681b04f9d570787eda4ba487415e2",
     "materials": "389e06e75c6cb6be55e05b1711e7d3dab8524af532eff048edab9aa96fbc48c3"
   }
 }

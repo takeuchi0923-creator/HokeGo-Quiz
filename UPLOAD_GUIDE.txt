@@ -1,9 +1,6 @@
-HokeGo GitHub配信用セット（第2段階）
+HokeGo GitHub配信用セット（62単元・1,090問 検証版）
 
-1. このZIPをPCで展開します。
-2. manifest.json、materials.json、data/questions.json、materialsフォルダ内の各ファイルをGitHubリポジトリ直下へアップロードします。
-3. ZIPファイル自体はGitHubへアップロードしません。
-4. index.html等のアプリ本体は、アプリ機能を更新するときだけ別途更新します。問題・授業資料の更新だけなら配信用ファイルの差し替えで反映できます。
-5. Google Drive用の完全バックアップは別途作成し、個人Google Driveへ保管してください。
-
-GitHubブラウザ画面でのアップロードは1ファイル25MB未満を目安にしてください。大きいファイルはGitHub Desktop等を利用してください。
+このZIPは検証用です。本番GitHubへアップロードする前に、必ずPC・iPadで動作確認してください。
+ZIPを展開し、manifest.json、materials.json、data/questions.json、materialsフォルダを
+GitHubリポジトリ直下の同じ階層へ配置します。ZIP自体はアップロードしません。
+index.html等のアプリ本体は、別途提供する検証版HTMLを使用します。
